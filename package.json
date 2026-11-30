@@ -1,0 +1,2 @@
+{ "name": "buddy-engine", "version": "1.0.0", "main": "main.js",
+  "dependencies": { "mineflayer": "^4.23.0", "mineflayer-pathfinder": "^2.4.5", "vec3": "^0.1.10", "prismarine-item": "^1.15.0" } }

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minecraft Buddy</title>
+<style>
+:root{--bg:#07090d;--s1:#0f141b;--s2:#151c25;--ln:#1f2935;--tx:#eaf0f6;--mu:#7d8a9b;--ac:#3ddc84;--ac2:#10301f;--warn:#f6b73c;--bad:#f0605d;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Roboto,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:radial-gradient(120% 40% at 50% -5%,#0f2a1d 0,transparent 60%),var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 10px}
+.brand b{font-size:20px;letter-spacing:-.3px;display:block}.brand small{color:var(--mu);font-size:12px}
+.pill{display:flex;gap:7px;align-items:center;background:var(--s1);border:1px solid var(--ln);padding:7px 13px;border-radius:99px;font-size:13px;font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--mu)}.pill.on i{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+main{flex:1;position:relative;overflow:hidden}
+section{position:absolute;inset:0;overflow:auto;padding:6px 16px 96px;display:none}section.on{display:block}
+#v-cmd.on{display:flex;flex-direction:column;padding-bottom:84px}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:rgba(21,28,37,.92);backdrop-filter:blur(14px);border:1px solid var(--ln);border-radius:22px;padding:6px}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:9px 0 7px;font:600 12px inherit;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:16px}
+nav button.on{color:var(--ac);background:var(--ac2)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:12px;color:var(--mu);font-weight:700;letter-spacing:.6px;margin:14px 2px 8px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.card.lock{opacity:.9;background:repeating-linear-gradient(135deg,var(--s1) 0 12px,#111821 12px 24px)}
+.av{width:48px;height:48px;border-radius:14px;overflow:hidden;flex:none;background:var(--s2);display:grid;place-items:center;color:var(--mu)}.av svg{display:block}
+.grow{flex:1;min-width:0}.grow b{display:block;font-size:16px}.grow small{color:var(--mu);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}.dot.ready{background:var(--ac);box-shadow:0 0 8px var(--ac)}.dot.bad{background:var(--bad)}.dot.wait{background:var(--warn)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:700 14px inherit;background:var(--ac);color:#05200f}.btn.g{background:var(--s2);color:var(--tx);border:1px solid var(--ln)}.btn.w{background:var(--warn);color:#2b1c00}
+.pips{display:flex;gap:5px;margin-top:6px}.pips i{width:22px;height:5px;border-radius:3px;background:var(--ln)}.pips i.f{background:var(--warn)}
+.acts{display:flex;gap:8px;flex:none;margin-bottom:10px}.acts button{flex:1;border:0;border-radius:14px;padding:12px 0;font:800 14px inherit;display:flex;gap:6px;align-items:center;justify-content:center}
+.a1{background:var(--ac);color:#05200f}.a2{background:var(--warn);color:#2b1c00}.a3{background:var(--s2);color:var(--bad);border:1px solid var(--ln)!important}
+.acts svg{width:16px;height:16px;fill:currentColor}
+.chips{display:flex;gap:6px;overflow:auto;flex:none;padding-bottom:8px;scrollbar-width:none}.chip{flex:none;padding:7px 13px;border-radius:99px;border:1px solid var(--ln);background:var(--s1);color:var(--mu);font:600 13px inherit}.chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:6px 0}
+.m{max-width:88%;padding:9px 13px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.m.me{align-self:flex-end;background:var(--ac);color:#05200f;border-bottom-right-radius:5px;font-weight:600}.m.bot{align-self:flex-start;background:var(--s2);border:1px solid var(--ln);border-bottom-left-radius:5px}
+.m.sys{align-self:center;color:var(--mu);font-size:12px}.m.err{align-self:flex-start;background:#2a1517;color:#ffb4b4;border:1px solid #4a2326}
+.comp{display:flex;gap:8px;align-items:flex-end;flex:none;padding-top:8px}
+textarea,input[type=text],input[type=password],input[type=number],select{width:100%;background:var(--s1);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;font:inherit;outline:none}
+textarea{resize:none;max-height:140px}textarea:focus,input:focus{border-color:var(--ac)}
+.send{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--ac);color:#05200f;display:grid;place-items:center}.send svg{width:22px;height:22px;fill:currentColor}
+label{display:block;color:var(--mu);font-size:12px;margin:12px 2px 5px}.hint{color:var(--mu);font-size:12px;margin:6px 2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--ln)}
+.tg{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:var(--ln);position:relative;flex:none;outline:none;border:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}.tg:checked{background:var(--ac)}.tg:checked::after{left:23px}
+.model{display:inline-block;background:var(--ac2);color:var(--ac);border-radius:8px;padding:3px 9px;font-size:12px;margin-top:6px}
+</style></head><body>
+<header><div class="brand"><b>Minecraft Buddy</b><small>Scene director for your videos</small></div><div class="pill" id="pill"><i></i><span id="pt">0 online</span></div></header>
+<main>
+<section id="v-bots" class="on"><h2>BOT SLOTS</h2><div id="slots"></div><p class="hint">Jitne slot unlock, utne hi bots ek saath join ho sakte hain.</p></section>
+<section id="v-cmd">
+ <div class="chips" id="tg"></div>
+ <div class="acts"><button class="a1" id="bStart"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Start</button><button class="a2" id="bPause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause</button><button class="a3" id="bStop"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg>Stop</button></div>
+ <div class="chips" id="qk"></div>
+ <div id="log"></div>
+ <div class="comp"><textarea id="t" rows="1" placeholder="Bot ko bolo ya poora scene likho..."></textarea><button class="send" id="go"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l11 2-11 2z"/></svg></button></div>
+</section>
+<section id="v-set">
+ <h2>ACCOUNT</h2><label>Tumhara Minecraft username</label><input type="text" id="owner" placeholder="Jo name game me hai" autocapitalize="off">
+ <h2>WORLD / SERVER</h2><label>Address (LAN: 127.0.0.1:port, ya kisi ka server ip:port)</label><input type="text" id="addr" value="127.0.0.1:25565" autocapitalize="off">
+ <label>Version (khaali = auto)</label><input type="text" id="version" placeholder="jaise 1.20.4" autocapitalize="off">
+ <div class="row"><span>Cheats / commands (/give, /tp)</span><input type="checkbox" class="tg" id="cheats" checked></div>
+ <h2>GEMINI (sirf mushkil kaam ke liye)</h2><label>API key</label><input type="password" id="key" placeholder="AIza...">
+ <div id="mdl" class="hint">Key daalke Save karo, model apne aap chun liya jayega.</div>
+ <h2>VOICE</h2>
+ <div class="row"><span>Voice control hamesha on</span><input type="checkbox" class="tg" id="voice" checked></div>
+ <div class="row"><span>Bot bolke jawab de</span><input type="checkbox" class="tg" id="tts"></div>
+ <label>Bolne ki bhasha</label><select id="lang"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select>
+ <button class="btn" id="save" style="width:100%;margin-top:22px;padding:15px">Save</button>
+</section>
+</main>
+<nav><button class="on" data-v="bots"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg>Bots</button><button data-v="cmd"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Studio</button><button data-v="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
+<script src="cordova.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)}
+var AD_UNIT='ca-app-pub-3940256099942544/5224354917' // Google TEST rewarded ad. Apna AdMob unit ID yahan daalo.
+var cfg=JSON.parse(localStorage.getItem('cfg')||'{}'),UN=JSON.parse(localStorage.getItem('un')||'[true,false,false,false,false]'),PR=JSON.parse(localStorage.getItem('pr')||'[0,0,0,0,0]'),ST={},target='all'
+var PAL=[['#c68a5a','#3b2a1c','#3b5bdb','#8a4b2a'],['#e0b48a','#d9a441','#2e9e5b','#a0522d'],['#b8814f','#222','#d94b4b','#7a3b1d'],['#d8a47a','#7a3df0','#2aa5d6','#9a5a3a'],['#c99568','#e8e8e8','#8a4bd6','#8a4b2a']]
+function head(c){return '<svg viewBox="0 0 8 8" width="48" height="48" shape-rendering="crispEdges"><rect width="8" height="8" fill="'+c[0]+'"/><rect width="8" height="3" fill="'+c[1]+'"/><rect x="1" y="4" width="2" height="1" fill="#fff"/><rect x="5" y="4" width="2" height="1" fill="#fff"/><rect x="2" y="4" width="1" height="1" fill="'+c[2]+'"/><rect x="5" y="4" width="1" height="1" fill="'+c[2]+'"/><rect x="3" y="6" width="2" height="1" fill="'+c[3]+'"/></svg>'}
+function toNode(o){if(window.nodejs)nodejs.channel.send(JSON.stringify(o))}
+function msg(k,t){var d=document.createElement('div');d.className='m '+k;d.textContent=t;$('log').appendChild(d);$('log').scrollTop=1e9}
+function maxBots(){return UN.filter(Boolean).length}
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){document.querySelectorAll('nav button,section').forEach(function(e){e.classList.remove('on')});b.classList.add('on');$('v-'+b.dataset.v).classList.add('on')}})
+// settings
+var F=['owner','addr','version','key','lang'],T=['cheats','voice','tts']
+F.forEach(function(k){if(cfg[k])$(k).value=cfg[k]});T.forEach(function(k){if(cfg[k]===false)$(k).checked=false;if(k==='tts'&&cfg.tts)$(k).checked=true})
+function pushCfg(){toNode({t:'settings',s:{owner:cfg.owner||'',addr:cfg.addr||'127.0.0.1:25565',version:cfg.version||'',key:cfg.key||'',cheats:cfg.cheats!==false,maxBots:maxBots()}})}
+$('save').onclick=function(){F.forEach(function(k){cfg[k]=$(k).value.trim()});T.forEach(function(k){cfg[k]=$(k).checked});localStorage.setItem('cfg',JSON.stringify(cfg));pushCfg();msg('sys','Settings save ho gayi');cfg.voice?voiceStart():voiceStop();renderSlots()}
+// slots
+function renderSlots(){var h='',n=0
+ for(var i=0;i<5;i++){var s=ST[i],nm='Bot '+(i+1)
+  if(UN[i]){var c=!s?'':s.status==='ready'?'ready':/error|kick|disc/.test(s.status)?'bad':'wait';if(s&&s.status==='ready')n++
+   h+='<div class="card"><div class="av">'+head(PAL[i])+'</div><div class="grow"><b>'+nm+'</b><small><span class="dot '+c+'"></span>'+(s?s.status:'offline')+'</small></div><button class="btn '+(s?'g':'')+'" data-s="'+i+'">'+(s?'Disconnect':'Connect')+'</button></div>'}
+  else{h+='<div class="card lock"><div class="av"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div class="grow"><b>'+nm+'</b><small>2 ad dekho, slot khul jayega</small><div class="pips"><i class="'+(PR[i]>0?'f':'')+'"></i><i class="'+(PR[i]>1?'f':'')+'"></i></div></div><button class="btn w" data-ad="'+i+'">Ad dekho</button></div>'}}
+ $('slots').innerHTML=h;$('pt').textContent=n+' online';$('pill').className='pill'+(n?' on':'')
+ var c='<button class="chip'+(target==='all'?' on':'')+'" data-t="all">Sab bots</button>';for(var j=0;j<5;j++)if(UN[j])c+='<button class="chip'+(target==j?' on':'')+'" data-t="'+j+'">Bot '+(j+1)+'</button>';$('tg').innerHTML=c}
+$('slots').onclick=function(e){var b=e.target.closest('button');if(!b)return
+ if(b.dataset.ad!==undefined){var i=+b.dataset.ad;b.disabled=true;watchAd().then(function(ok){if(ok){PR[i]++;if(PR[i]>=2){PR[i]=0;UN[i]=true;msg('sys','Bot '+(i+1)+' slot unlock ho gaya!');pushCfg()}localStorage.setItem('un',JSON.stringify(UN));localStorage.setItem('pr',JSON.stringify(PR))}else msg('err','Ad poora nahi hua ya load nahi hua. Dobara try karo.');renderSlots()})}
+ else{var k=+b.dataset.s;if(ST[k]){toNode({t:'disconnect',id:k});delete ST[k]}else{if(!cfg.owner)return msg('err','Settings me apna Minecraft username daalo');pushCfg();toNode({t:'connect',id:k,name:'Bot'+(k+1)});ST[k]={id:k,status:'joining...'};voiceStart()}renderSlots()}}
+$('tg').onclick=function(e){var b=e.target.closest('button');if(b){target=b.dataset.t;renderSlots()}}
+function watchAd(){return new Promise(function(res){var done=false,A=window.admob
+ function fin(v){if(done)return;done=true;document.removeEventListener('admob.ad.reward',h);document.removeEventListener('admob.ad.dismiss',d);res(v)}
+ function h(){fin(true)}function d(){setTimeout(function(){fin(false)},800)}
+ if(!A)return res(false);document.addEventListener('admob.ad.reward',h);document.addEventListener('admob.ad.dismiss',d)
+ A.start().then(function(){var ad=new A.RewardedAd({adUnitId:AD_UNIT});return ad.load().then(function(){return ad.show()})}).catch(function(){fin(false)})})}
+// chat
+function sendText(v,voice){v=(v||'').trim();if(!v)return;msg('me',v);toNode({t:'cmd',text:v,target:target})}
+$('go').onclick=function(){sendText($('t').value);$('t').value='';$('t').style.height='auto'}
+$('t').oninput=function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px'}
+$('bStart').onclick=function(){sendText('start')};$('bPause').onclick=function(){sendText('ruko')};$('bStop').onclick=function(){sendText('stop')}
+;['peeche lago ek hit maaro','dhundo','idhar aao','armor utaro','mil gaya'].forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=function(){sendText(c)};$('qk').appendChild(b)})
+// voice (always on, no on-screen indicator)
+var vOn=false,quietUntil=0
+function sr(){return window.plugins&&window.plugins.speechRecognition}
+function vLoop(){if(!vOn||!sr())return;sr().startListening(function(m){if(m&&m[0]&&Date.now()>quietUntil)sendText(m[0],true);setTimeout(vLoop,40)},function(){setTimeout(vLoop,400)},{language:cfg.lang||'hi-IN',matches:1,showPopup:false})}
+function voiceStart(){if(vOn||!sr()||cfg.voice===false)return;sr().requestPermission(function(){vOn=true;vLoop()},function(){msg('err','Mic permission do, tabhi voice chalegi')})}
+function voiceStop(){vOn=false;try{sr().stopListening()}catch(e){}}
+function speak(t){if(!cfg.tts||!window.TTS)return;quietUntil=Date.now()+5000;TTS.speak({text:t,locale:cfg.lang==='en-IN'?'en-IN':'hi-IN',rate:1.1},function(){quietUntil=Date.now()+500},function(){quietUntil=0})}
+// node bridge
+function onNode(m){var d=JSON.parse(m)
+ if(d.t==='log')msg(d.kind,d.text)
+ else if(d.t==='status'){var o={};d.slots.forEach(function(s){o[s.id]=s});ST=o;renderSlots()}
+ else if(d.t==='speak')speak(d.text)
+ else if(d.t==='model')$('mdl').innerHTML=d.name?'Model: <span class="model">'+d.name+' (auto)</span>':'<span style="color:var(--bad)">Key check fail: '+(d.err||'')+'</span>'
+ else if(d.t==='ready')pushCfg()}
+document.addEventListener('deviceready',function(){
+ if(window.nodejs){nodejs.channel.setListener(onNode);nodejs.start('main.js',function(e){if(e)msg('err','Engine start nahi hua: '+e)})}
+ try{cordova.plugins.backgroundMode.enable();cordova.plugins.backgroundMode.on('activate',function(){cordova.plugins.backgroundMode.disableWebViewOptimizations()})}catch(e){}
+ if(cfg.voice!==false&&cfg.owner)voiceStart()},false)
+renderSlots();msg('sys','Settings me username daalo, Bots tab me Connect karo, phir yahan bolo.')
+</script></body></html>

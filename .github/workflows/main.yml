@@ -1,0 +1,30 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build: 
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 18 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: npm i -g cordova@12
+      - name: Build
+        run: |
+          cordova create app com.deshmukh.buddy "Minecraft Buddy"
+          rm -rf app/www && cp -r www app/www
+          (cd app/www/nodejs-project && npm install --omit=dev)
+          cd app
+          cordova platform add android@12
+          cordova plugin add nodejs-mobile-cordova
+          cordova plugin add cordova-plugin-speechrecognition
+          cordova plugin add cordova-plugin-tts || echo "tts skipped"
+          cordova plugin add cordova-plugin-background-mode || echo "background-mode skipped"
+          cordova plugin add admob-plus-cordova --variable APP_ID_ANDROID=ca-app-pub-3940256099942544~3347511713 --variable APP_ID_IOS=ca-app-pub-3940256099942544~1458002511
+          cordova build android --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MinecraftBuddy-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/*.apk

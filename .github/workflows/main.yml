@@ -38,7 +38,15 @@ jobs:
           cordova plugin add cordova-plugin-background-mode || echo "background-mode skipped"
           cordova plugin add admob-plus-cordova --variable APP_ID_ANDROID=$ADMOB_APP_ID_ANDROID --variable APP_ID_IOS=$ADMOB_APP_ID_IOS
           cordova build android --debug
+      - name: APK dhundo
+        if: always()
+        run: |
+          echo "--- APK files ---"
+          find app -name "*.apk"
+          echo "--- build outputs ---"
+          ls -R app/platforms/android/app/build/outputs 2>&1 | head -40
       - uses: actions/upload-artifact@v4
         with:
           name: MinecraftBuddy-APK
-          path: app/platforms/android/app/build/outputs/apk/debug/*.apk
+          path: app/platforms/android/**/*.apk
+          if-no-files-found: error

@@ -4,6 +4,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       ADMOB_APP_ID_ANDROID: ca-app-pub-3940256099942544~3347511713
       ADMOB_APP_ID_IOS: ca-app-pub-3940256099942544~1458002511
     steps:
@@ -12,11 +14,11 @@ jobs:
         with: { node-version: 18 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
+      - name: Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-33" "build-tools;33.0.2" "platform-tools"
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses > /dev/null || true
+          $SDKM "platforms;android-33" "build-tools;33.0.2" "platform-tools" > /dev/null
       - run: npm i -g cordova@12
       - name: Build
         run: |

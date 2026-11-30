@@ -3,6 +3,9 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -20,8 +23,9 @@ jobs:
           yes | $SDKM --licenses > /dev/null || true
           $SDKM "platforms;android-33" "build-tools;33.0.2" "platform-tools" > /dev/null
       - run: npm i -g cordova@12
-      - name: Build
+      - name: Prepare app
         run: |
+          set -x
           cordova create app com.deshmukh.buddy "Minecraft Buddy"
           rm -rf app/www
           mkdir -p app/www/nodejs-project
@@ -29,24 +33,35 @@ jobs:
           cp main.js app/www/nodejs-project/main.js
           cp package.json app/www/nodejs-project/package.json
           (cd app/www/nodejs-project && npm install --omit=dev)
-          cd app
-          sed -i 's#</widget>#    <preference name="android-minSdkVersion" value="24" />\n</widget>#' config.xml
+          sed -i 's#</widget>#    <preference name="android-minSdkVersion" value="24" />\n</widget>#' app/config.xml
+      - name: Platform and plugins
+        working-directory: app
+        run: |
+          set -x
           cordova platform add android@12
           cordova plugin add nodejs-mobile-cordova
           cordova plugin add cordova-plugin-speechrecognition
           cordova plugin add cordova-plugin-tts || echo "tts skipped"
           cordova plugin add cordova-plugin-background-mode || echo "background-mode skipped"
           cordova plugin add admob-plus-cordova --variable APP_ID_ANDROID=$ADMOB_APP_ID_ANDROID --variable APP_ID_IOS=$ADMOB_APP_ID_IOS
-          cordova build android --debug
-      - name: APK dhundo
+      - name: Build APK
+        working-directory: app
+        run: |
+          cordova build android --debug --verbose 2>&1 | tee ../build.log
+          find platforms -name "*.apk" | grep .
+      - name: Result summary
         if: always()
         run: |
-          echo "--- APK files ---"
-          find app -name "*.apk"
-          echo "--- build outputs ---"
-          ls -R app/platforms/android/app/build/outputs 2>&1 | head -40
+          {
+            echo "## APK files"
+            find app -name "*.apk" || true
+            echo "## Build log (last 40 lines)"
+            echo '```'
+            tail -n 40 build.log 2>/dev/null || echo "build.log nahi bana"
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: MinecraftBuddy-APK
-          path: app/platforms/android/**/*.apk
+          path: app/platforms/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
